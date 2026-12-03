@@ -125,6 +125,21 @@ async def test_health_does_not_require_a_key(tmp_path):
     assert response.json()["status"] == "ok"
 
 
+async def test_demo_chat_page_is_served(tmp_path):
+    app, _ = build_app(tmp_path)
+
+    transport = ASGITransport(app=app)
+    async with AsyncClient(transport=transport, base_url="http://test") as client:
+        page = await client.get("/demo")
+        root = await client.get("/", follow_redirects=False)
+
+    assert page.status_code == 200
+    assert "Aegis" in page.text
+    assert "安全对话" in page.text
+    assert root.status_code in {307, 308}
+    assert root.headers["location"] == "/demo"
+
+
 async def test_missing_key_returns_openai_style_error(tmp_path):
     app, _ = build_app(tmp_path)
 

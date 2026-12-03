@@ -6,7 +6,7 @@
 
 > 这是**自托管公开镜像**：只包含可运行代码、测试、文档和示例。红队原始数据集、软著材料和私有评测数据不在这个仓库。
 >
-> 网关是 **API 服务**，不是网站：没有独立控制台，管理用 `/docs`、curl、OpenAI SDK 和 CLI。
+> 网关是 **API 服务**：自带一个极简聊天体验页 `/demo`；没有管理仪表盘，管理用 `/docs`、curl、OpenAI SDK 和 CLI。
 
 ## 5 分钟自托管（mock，无需 key）
 
@@ -24,7 +24,13 @@ uv run python -m gateway.admin create-key --name demo --quota 100
 uv run uvicorn gateway.main:app --host 127.0.0.1 --port 8001
 ```
 
-打开 Swagger：
+打开聊天体验页（填网关 key 后直接对话，拦截会显示红色提醒）：
+
+```text
+http://127.0.0.1:8001/demo
+```
+
+API 调试用 Swagger：
 
 ```text
 http://127.0.0.1:8001/docs
@@ -173,7 +179,7 @@ deploy/
   Caddyfile.example  单机 HTTPS 反代示例
 docs/
   architecture.md    架构与边界
-tests/               138 个离线测试
+tests/               139 个离线测试
 ```
 
 ## 设计取舍
@@ -191,7 +197,7 @@ uv run pytest -q
 uv run ruff check .
 ```
 
-GitHub Actions 会跑 lint、138 个测试和 Docker 构建。全部离线，不需要 key，不产生模型费用。
+GitHub Actions 会跑 lint、139 个测试和 Docker 构建。全部离线，不需要 key，不产生模型费用。
 
 ## 安全声明
 

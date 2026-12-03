@@ -9,11 +9,12 @@ from __future__ import annotations
 import json
 import time
 import uuid
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Settings, get_settings as get_app_settings
@@ -267,6 +268,16 @@ def create_app(
         location = ".".join(str(part) for part in first.get("loc", ()))
         message = f"invalid request at {location}: {first.get('msg', 'validation failed')}"
         return _error(400, message, code="invalid_request")
+
+    _demo_page = Path(__file__).resolve().parent / "static" / "demo.html"
+
+    @app.get("/", include_in_schema=False)
+    async def root() -> RedirectResponse:
+        return RedirectResponse(url="/demo")
+
+    @app.get("/demo", include_in_schema=False)
+    async def demo_page() -> FileResponse:
+        return FileResponse(_demo_page)
 
     @app.get("/health")
     async def health() -> dict[str, str]:
